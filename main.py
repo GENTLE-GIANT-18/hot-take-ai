@@ -16,8 +16,22 @@ def read_entry() -> str:
         return f.read()
 
 
+def validate_entry(text: str) -> str:
+    """Refuse a blank or multi-line entry instead of scoring garbage.
+
+    The gate wants one sentence of 1 to 199 characters, so a blank file or
+    a file with a stray second line is a bug in the entry, not an entry.
+    The text itself is returned unchanged when it passes.
+    """
+    if not text.strip():
+        raise SystemExit("entry.txt is blank")
+    if text.count("\n") > 1 or (text.count("\n") == 1 and not text.endswith("\n")):
+        raise SystemExit("entry.txt must hold a single line")
+    return text
+
+
 def main() -> int:
-    text = read_entry()
+    text = validate_entry(read_entry())
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(text)
